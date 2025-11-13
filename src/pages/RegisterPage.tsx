@@ -6,6 +6,9 @@ import useAuthStore from '../store/authStore';
 import axios from 'axios';
 import Cookies from 'js-cookie';
 
+// frontend/src/config.js
+export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+
 const RegisterPage = () => {
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
@@ -43,7 +46,7 @@ const RegisterPage = () => {
 
     try {
       const res = await axios.post(
-        'http://localhost:5000/api/auth/register',
+        `${BACKEND_URL}/api/auth/register`,
         {
           fullName: formData.fullName,
           email: formData.email,

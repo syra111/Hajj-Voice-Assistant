@@ -10,6 +10,7 @@ type FormData = {
   password: string;
   rememberMe: boolean;
 };
+export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
 const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -17,87 +18,87 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuthStore();
 
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
   } = useForm<FormData>();
 
- const onSubmit = async (data: FormData) => {
-  setIsLoading(true);
-  
-  try {
-    const res = await fetch('http://localhost:5000/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: data.email,
-        password: data.password
-      })
-    });
+  const onSubmit = async (data: FormData) => {
+    setIsLoading(true);
 
-    const result = await res.json();
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/auth/login/api/auth/login'`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password
+        })
+      });
 
-    if (!res.ok) {
-      throw new Error(result.message || 'Login failed');
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Login failed');
+      }
+
+
+      if (data.rememberMe) {
+        Cookies.set('token', result.token, { expires: 7 });
+      } else {
+        Cookies.set('token', result.token);
+      }
+
+
+      login({
+        id: result.user.id,
+        fullName: result.user.fullName,
+        email: result.user.email,
+        phone: result.user.phone || "",
+        isPaid: result.user.isPaid || false
+      });
+
+      navigate('/dashboard');
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setIsLoading(false);
     }
-
-    
-    if (data.rememberMe) {
-      Cookies.set('token', result.token, { expires: 7 }); 
-    } else {
-      Cookies.set('token', result.token); 
-    }
-
-   
-    login({
-      id: result.user.id,
-      fullName: result.user.fullName, 
-      email: result.user.email,
-      phone: result.user.phone || "", 
-      isPaid: result.user.isPaid || false 
-    });
-
-    navigate('/dashboard'); 
-  } catch (err: any) {
-    alert(err.message);
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/10 relative overflow-hidden">
-    
+
       <div className="absolute inset-0 opacity-5">
         <div className="absolute top-20 left-10 w-32 h-32 border border-primary/20 rounded-full"></div>
         <div className="absolute top-40 right-20 w-24 h-24 border border-accent/30 rounded-full"></div>
         <div className="absolute bottom-32 left-1/4 w-16 h-16 border border-primary/15 rounded-full"></div>
         <div className="absolute bottom-20 right-1/3 w-20 h-20 border border-accent/25 rounded-full"></div>
       </div>
-      
+
       <div className="relative z-10 pt-24 pb-16">
         <div className="container-custom">
           <div className="max-w-md mx-auto">
-         
+
             <div className="text-center mb-8">
               <h1 className="heading-2 mb-2">Welcome Back</h1>
               <p className="text-gray-600 text-lg">
                 Sign in to your Hajj Voice Assistant account
               </p>
             </div>
-            
-          
+
+
             <div className="card shadow-hover animate-fade-in">
               <div className="flex items-center justify-center mb-6">
                 <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white">
                   <Lock size={20} />
                 </div>
               </div>
-              
+
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-         
+
                 <div className="form-group">
                   <label htmlFor="email" className="form-label">
                     <Mail size={16} className="inline mr-2" />
@@ -108,7 +109,7 @@ const LoginPage = () => {
                     type="email"
                     className="form-input"
                     placeholder="Enter your email"
-                    {...register("email", { 
+                    {...register("email", {
                       required: "Email is required",
                       pattern: {
                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
@@ -120,8 +121,8 @@ const LoginPage = () => {
                     <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
                   )}
                 </div>
-                
-     
+
+
                 <div className="form-group">
                   <label htmlFor="password" className="form-label">
                     <Lock size={16} className="inline mr-2" />
@@ -133,7 +134,7 @@ const LoginPage = () => {
                       type={showPassword ? "text" : "password"}
                       className="form-input pr-12"
                       placeholder="Enter your password"
-                      {...register("password", { 
+                      {...register("password", {
                         required: "Password is required"
                       })}
                     />
@@ -162,18 +163,18 @@ const LoginPage = () => {
                       Remember me
                     </label>
                   </div>
-                  <Link 
-                    to="/forgot-password" 
+                  <Link
+                    to="/forgot-password"
                     className="text-sm text-primary hover:text-primary-dark transition-colors"
                   >
                     Forgot password?
                   </Link>
                 </div>
-                
+
                 {/* Submit Button */}
                 <div className="pt-4">
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     className="btn btn-primary w-full text-lg"
                     disabled={isLoading}
                   >
@@ -190,13 +191,13 @@ const LoginPage = () => {
                     )}
                   </button>
                 </div>
-                
-         
+
+
                 <div className="text-center pt-4 border-t border-gray-200">
                   <p className="text-gray-600">
                     Don't have an account?{' '}
-                    <Link 
-                      to="/register" 
+                    <Link
+                      to="/register"
                       className="text-primary hover:text-primary-dark font-medium transition-colors"
                     >
                       Sign up

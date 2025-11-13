@@ -5,7 +5,7 @@ import useAuthStore from '../store/authStore';
 import Cookies from 'js-cookie';
 import { VapiWidget } from '@vapi-ai/client-sdk-react';
 
-
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 const DashboardPage = () => {
   const [selectedLanguage, setSelectedLanguage] = useState('English');
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -20,7 +20,7 @@ const DashboardPage = () => {
     const fetchSubscription = async () => {
       if (!user) return;
       try {
-        const res = await fetch('http://localhost:5000/api/subscription/me', {
+        const res = await fetch(`${BACKEND_URL}/api/subscription/me`, {
           credentials: 'include',
         });
         const data = await res.json();
@@ -44,7 +44,7 @@ const DashboardPage = () => {
   const handleTabChange = async (tab: string) => {
     if (tab === 'logout') {
       try {
-        await fetch('http://localhost:5000/api/auth/logout', {
+        await fetch(`${BACKEND_URL}/api/auth/logout`, {
           method: 'POST',
           credentials: 'include',
         });
